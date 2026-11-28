@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import copy
 
-from services.singing_style_profile import normalize_style
+from services.singing_style_profile import blend_styles, normalize_style
 
 # (preset_id, public_label, mode, rd_reference, dimensions).  Dimensions not listed stay at
 # their neutral value.  ``rhythmic_placement`` > 0 is behind the beat, < 0 ahead of it.
@@ -241,3 +241,12 @@ def public_listing() -> tuple[dict[str, str], ...]:
         {"preset_id": entry[0], "public_label": entry[1], "mode": entry[2]}
         for entry in _PRESETS
     )
+
+
+def blend_presets(first_id: object, second_id: object, mix: object) -> dict[str, object] | None:
+    """Blend two known performance presets; unknown IDs never select a default."""
+    first = preset_profile(first_id)
+    second = preset_profile(second_id)
+    if first is None or second is None:
+        return None
+    return blend_styles(first, second, mix)
