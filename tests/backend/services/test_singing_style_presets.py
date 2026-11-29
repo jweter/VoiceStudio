@@ -4,6 +4,7 @@ import json
 import pytest
 
 from services.singing_style_presets import (
+    blend_presets,
     get_preset,
     list_presets,
     preset_profile,
@@ -183,3 +184,16 @@ def test_distinct_character_where_it_matters():
     assert laid_back["mode"] == rapid["mode"] == "rap"
 
     assert preset_profile("staccato_dramatic_spoken")["mode"] == "spoken"
+
+
+def test_blend_presets_uses_normalized_profiles_without_identity():
+    first = "deep_gothic_baritone"
+    second = "industrial_command_baritone"
+    assert blend_presets(first, second, 0) == preset_profile(first)
+    assert blend_presets(first, second, 1) == preset_profile(second)
+    mixed = blend_presets(first, second, 0.5)
+    assert mixed["register"] == pytest.approx(-0.75)
+    assert set(mixed) == {"mode", *DIMENSIONS}
+    assert blend_presets(first, second, float("nan")) == preset_profile(first)
+    assert blend_presets(first, "unknown", 0.5) is None
+    assert blend_presets(None, second, 0.5) is None
