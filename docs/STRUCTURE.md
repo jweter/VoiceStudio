@@ -2,6 +2,10 @@
 
 Every folder has a single job. Every file at the root earns its place.
 
+After adding or removing a router or service, run
+`python scripts/sync_structure_counts.py --write` in the authorized candidate
+checkout. The default check is read-only; CI still verifies both counts.
+
 ## Layout
 
 ```
