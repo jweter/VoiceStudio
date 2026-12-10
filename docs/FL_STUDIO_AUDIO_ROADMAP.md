@@ -1,0 +1,14 @@
+# Optional FL Studio reference and post-production workflow
+
+Status: owner-approved planning direction, 2026-12-09 Central; FL Studio installation, plugins and automated rendering unverified. Supplements [VoiceStudio roadmap](ROADMAP.md), especially owner-approved speech-to-singing, local-first voice production and performance-style presets. Shared capability: https://github.com/jweter/project-orchestrator/blob/main/docs/FL_STUDIO_AUDIO_ROADMAP.md (proposed companion, pending PR review).
+
+## Outcome and boundaries
+Use an optional licensed DAW as a reference listening, DSP comparison and post-production environment. VoiceStudio remains independently runnable, testable and distributable without FL Studio or proprietary plugin dependencies. DAW output is a comparison, not an automatic correctness oracle. No additional purchases, proprietary plugin distribution, forced online processing or private voice recordings in GitHub. Voice likeness requires permission; synthetic or explicitly consented input only.
+
+## Milestones
+- **VS-A0:** after owner installation and shared AUDIO-0/1, verify available recording/editing/synthesis/EQ/dynamics tools, exact versions and export settings. Render one original test signal from a saved template. Do not assume specific plugins are included or enabled.
+- **VS-A1:** create deterministic synthetic fixtures (impulse, sweep, multitone, known pitch contour, speech-like envelope, silence, clipping/alias controls). Compare dry/wet and product outputs using sample rate/channel/duration, latency-compensated frequency response, RMS/peak, clipping, pitch error, onset/timing error and measured tolerances. Record plugin settings and versions. No assertion of bit-exact matching between different algorithms; evaluate against analytic expected values and audible tests.
+- **VS-A2:** optional WAV/stem import/export workflow for speech-to-singing, dubbing and performance presets: dry vocal, processed vocal, accompaniment, aligned start/length, gain headroom, provenance; preserve originals and existing review/export gates. Test missing optional DAW, unsupported format, resampling/latency, privacy and cancellation. No voice-cloning data leaves machine.
+- **VS-A3:** owner/independent audible acceptance of real native workflow, controlled comparison of intelligibility, pitch/timing accuracy and artifact rate; measure time and quality improvement before expanding.
+
+Use public synthetic fixtures in CI; keep private/local licensed DAW session and recordings outside public source control. Preserve standard VoiceStudio workflow when DAW is absent, use Python-native tests and existing service conventions. Report planned, implemented, merged and native auditory acceptance separately. First task after shared preflight: VS-A1 reference test contract, independent of proprietary software.
