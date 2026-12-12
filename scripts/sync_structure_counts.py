@@ -1,7 +1,8 @@
-"""Check or explicitly update the two mechanical counts in docs/STRUCTURE.md.
+"""Check legacy structure counts or accept the explicit count-free layout.
 
 No backend imports, network, or changes to the documented architecture.
-The default is read-only; --write changes only the two number spans.
+The default is read-only; --write changes only legacy numeric spans.
+The current count-free layout is validated and never rewritten.
 Run inside the authorized candidate checkout before native preflight.
 """
 from __future__ import annotations
@@ -31,6 +32,18 @@ def module_count(directory: Path) -> int:
 def updated_counts(root: Path, original: bytes) -> bytes:
     """Calculate both edits before writing anything; ambiguous markers fail."""
     original.decode("utf-8")
+    # Current layout intentionally has no numeric markers. Accept only the
+    # explicit replacement of BOTH lines, not accidental missing markers.
+    count_free = (
+        rb"(?m)^.*api/routers/\s+routers, auto-included;",
+        rb"(?m)^.*services/\s+business-logic modules ",
+    )
+    if not any(re.search(pattern, original) for _, pattern in COUNTS):
+        if all(len(re.findall(pattern, original)) == 1 for pattern in count_free):
+            for relative, _ in COUNTS:
+                if module_count(root / relative) < 1:
+                    raise ValueError(f"Unexpected empty module directory: {relative}")
+            return original
     updated = original
     for relative, pattern in COUNTS:
         matches = list(re.finditer(pattern, updated))
@@ -80,7 +93,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Read-only drift check (default)")
-    mode.add_argument("--write", action="store_true", help="Update count spans in the candidate checkout")
+    mode.add_argument("--write", action="store_true", help="Update legacy count spans; current layout is unchanged")
     args = parser.parse_args()
     try:
         changed = synchronize(ROOT, write=args.write)
@@ -89,7 +102,7 @@ def main() -> int:
     if changed and not args.write:
         print("Structure counts are stale; run with --write in an authorized checkout.")
         return 1
-    print("Structure counts updated." if changed else "Structure counts match.")
+    print("Structure counts updated." if changed else "Structure layout is current.")
     return 0
 
 

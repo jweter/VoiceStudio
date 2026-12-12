@@ -53,3 +53,22 @@ def test_refusal_does_not_partially_update_document(tree, fault):
     with pytest.raises(ValueError):
         maintenance.synchronize(root, write=True)
     assert doc.read_bytes() == before
+
+
+def test_count_free_layout_remains_unchanged(tree):
+    root, doc = tree
+    before = (b"Architecture\r\n  api/routers/ routers, auto-included; HTTP\r\n"
+              b"  services/ business-logic modules - TTS\r\n")
+    doc.write_bytes(before)
+    assert not maintenance.synchronize(root)
+    assert not maintenance.synchronize(root, write=True)
+    assert doc.read_bytes() == before
+
+
+def test_incomplete_count_free_layout_is_refused(tree):
+    root, doc = tree
+    before = b"Architecture\n  api/routers/ routers, auto-included; HTTP\n"
+    doc.write_bytes(before)
+    with pytest.raises(ValueError):
+        maintenance.synchronize(root, write=True)
+    assert doc.read_bytes() == before

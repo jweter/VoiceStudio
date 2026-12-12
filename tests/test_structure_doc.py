@@ -1,13 +1,16 @@
-"""`docs/STRUCTURE.md` carries counts of the trees it describes.
+"""`docs/STRUCTURE.md` must not carry hand-maintained counts of the trees it describes.
 
-Counts rot silently: the doc shipped "79 modules of business logic" when
-`backend/services/` held 78, and nothing failed. A number in a doc that no
-test reads is a number that is wrong the week after it is written, so the
-counts are pinned here rather than trusted to review attention.
+A number in a doc that no one regenerates is wrong the week after it is
+written: the doc shipped "79 modules of business logic" when
+`backend/services/` held 78. The same count then broke every change that
+legitimately added a module, because the doc had to be edited in the same
+commit. The count is derived data, so the doc no longer states it; the
+directory listing is the source of truth.
 
-Per CLAUDE.md's token-economy rule, mechanical claims like this belong in a
-deterministic test, not in agent or reviewer effort. When you add a router or
-a service, update the doc — this test tells you which line.
+Per CLAUDE.md's token-economy rule, mechanical claims belong in a
+deterministic test, not in agent or reviewer effort. What is pinned here is
+the claim that can still be checked mechanically: nothing in the doc re-adds a
+hand-written count, and every engine adapter is named.
 """
 
 import re
@@ -16,33 +19,17 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 STRUCTURE = REPO / "docs" / "STRUCTURE.md"
 
-
-def _modules(directory: Path) -> set:
-    """Importable modules directly under `directory`: flat `*.py` files plus
-    subpackages. `__init__.py` is packaging, not a module of its own."""
-    names = {p.stem for p in directory.glob("*.py") if p.stem != "__init__"}
-    names |= {p.name for p in directory.iterdir() if (p / "__init__.py").is_file()}
-    return names
+# "<number> routers", "<number> modules of ...", "<number> services": counts of
+# a tree that the filesystem already answers.
+_HAND_COUNT = re.compile(r"\b\d+\s+(?:routers?|services?|modules?|adapters?)\b", re.IGNORECASE)
 
 
-def _documented(pattern: str) -> int:
+def test_structure_doc_states_no_hand_maintained_counts():
     text = STRUCTURE.read_text(encoding="utf-8")
-    match = re.search(pattern, text)
-    assert match, f"docs/STRUCTURE.md no longer states a count for {pattern!r}"
-    return int(match.group(1))
-
-
-def test_router_count_matches_the_tree():
-    actual = len(_modules(REPO / "backend" / "api" / "routers"))
-    assert _documented(r"(\d+) routers, auto-included") == actual, (
-        f"docs/STRUCTURE.md says N routers; backend/api/routers/ has {actual}"
-    )
-
-
-def test_service_count_matches_the_tree():
-    actual = len(_modules(REPO / "backend" / "services"))
-    assert _documented(r"(\d+) modules of business logic") == actual, (
-        f"docs/STRUCTURE.md says N services; backend/services/ has {actual}"
+    found = sorted({m.group(0) for m in _HAND_COUNT.finditer(text)})
+    assert not found, (
+        f"docs/STRUCTURE.md states hand-maintained count(s) {found}; "
+        "describe the tree without a number so adding a module needs no doc edit"
     )
 
 

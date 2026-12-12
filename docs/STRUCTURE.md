@@ -2,9 +2,10 @@
 
 Every folder has a single job. Every file at the root earns its place.
 
-After adding or removing a router or service, run
-`python scripts/sync_structure_counts.py --write` in the authorized candidate
-checkout. The default check is read-only; CI still verifies both counts.
+Router and service counts are derived from the directory tree, not maintained
+in this document. Adding a module requires no count update. The compatibility
+command `python scripts/sync_structure_counts.py --check` validates the count-free
+layout without writing; `--write` only updates legacy documents.
 
 ## Layout
 
@@ -39,11 +40,11 @@ VoiceStudio/
 ├── backend/                     ⟵ FastAPI server
 │   ├── main.py                  the one entry point; its boot order is load-bearing —
 │   │                            read the comments before reordering anything
-│   ├── api/routers/             43 routers, auto-included; thin HTTP/WS surface
+│   ├── api/routers/             routers, auto-included; thin HTTP/WS surface
 │   │   └── setup/               first-run wizard, model download
 │   ├── core/                    config, db, job queue, event bus, auth/CSRF, path security,
 │   │                            opt-in analytics, version, diagnostics
-│   ├── services/                105 modules of business logic — TTS, dubbing pipeline,
+│   ├── services/                business-logic modules — TTS, dubbing pipeline,
 │   │                            audio DSP, GPU gateway, engine routing, model lifecycle
 │   ├── engines/                 per-engine adapters: indextts, supertonic3, confucius4,
 │   │                            dots_tts, moss_tts_v15, pockettts, audiocpp,
