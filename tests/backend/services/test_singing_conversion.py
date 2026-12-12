@@ -200,7 +200,7 @@ def test_no_code_path_in_the_contract_reaches_speech_synthesis() -> None:
     imported |= {node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     # the only backend import is the S1 capability validator, imported lazily; no generate/synthesis API is used
     assert imported <= {"__future__", "wave", "dataclasses", "pathlib", "typing", "services.singing_project",
-                        "services.singing_pitch", "services.tts_backend", "os", "torch", "services.watermark"}
+                        "services.singing_pitch", "services.tts_backend", "os", "math", "torch", "services.watermark"}
     for forbidden in ("get_active_tts_backend", "get_backend_class", ".generate(", "synthesize", "list_backends"):
         assert forbidden not in source
 
@@ -285,3 +285,38 @@ def test_audio_that_cannot_carry_the_mark_is_refused(project) -> None:
 
     with pytest.raises(sc.EngineOutputError, match="16-bit"):
         sc.convert_singing(Wide(), request(project, output_name="wide.wav"))
+
+
+@pytest.mark.parametrize("reported", [float("nan"), float("inf"), -float("inf"), 0.0, -1.0])
+def test_invalid_engine_duration_is_refused_before_marking(project, monkeypatch, reported):
+    class InvalidReport(FakeEngine):
+        def convert(self, guide_vocal, target_voice, output, f0_track):
+            write_wav(output, 2.0)
+            return sc.EngineOutput(RATE, reported)
+
+    monkeypatch.setattr(sc, "_declares_singing_conversion", lambda _: True)
+    monkeypatch.setattr(sc, "_mark_synthetic", lambda _: pytest.fail("invalid output was marked"))
+    with pytest.raises(sc.EngineOutputError, match="engine reported"):
+        sc.convert_singing(InvalidReport(), request(project))
+
+
+@pytest.mark.parametrize("tolerance", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_timing_tolerance_is_refused_before_conversion(project, monkeypatch, tolerance):
+    monkeypatch.setattr(sc, "_declares_singing_conversion", lambda _: True)
+    engine = FakeEngine()
+    with pytest.raises(sc.InvalidConversionRequest, match="finite and non-negative"):
+        sc.convert_singing(engine, request(project), tolerance_seconds=tolerance)
+    assert engine.calls == []
+
+
+def test_empty_guide_and_empty_output_are_refused(project, monkeypatch):
+    monkeypatch.setattr(sc, "_declares_singing_conversion", lambda _: True)
+    monkeypatch.setattr(sc, "_mark_synthetic", lambda _: pytest.fail("empty output was marked"))
+    root, _ = project
+    empty = write_wav(root / "demo" / "source" / "empty.wav", 0.0)
+    engine = FakeEngine()
+    with pytest.raises(sc.InvalidConversionRequest, match="no audio frames"):
+        sc.convert_singing(engine, request(project, guide_vocal=empty))
+    assert engine.calls == []
+    with pytest.raises(sc.EngineOutputError, match="no audio frames"):
+        sc.convert_singing(FakeEngine(stretch=-2.0), request(project))
