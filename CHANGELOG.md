@@ -9,6 +9,7 @@ metadata and the backend fallback mirror it.
 ## [Unreleased]
 
 **Highlights**
+- Singing conversion rejects invalid timing metadata and empty WAV files instead of accepting unusable audio (#56)
 - The Docker workflow is now build-only: it verifies the CUDA and ROCm images and no longer pushes to the original project's registries (#18)
 - Electron is now the only desktop and web UI; the retired Tauri shell and legacy entry points are removed (#2343)
 - Docker and browser deployments now use the same maintained interface as the Electron desktop app (#2341)
