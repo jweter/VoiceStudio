@@ -19,6 +19,7 @@ library is used here (WAV durations are read with ``wave``).
 """
 from __future__ import annotations
 
+import math
 import os
 import wave
 from dataclasses import dataclass
@@ -119,6 +120,8 @@ def _read_wav(path: Path, error: type[SingingConversionError]) -> tuple[int, int
         raise error(f"{path.name} is not a readable WAV file: {exc}") from exc
     if rate <= 0 or channels <= 0 or width <= 0:
         raise error(f"{path.name} has an invalid WAV header")
+    if count <= 0:
+        raise error(f"{path.name} contains no audio frames")
     if len(data) != count * channels * width:
         raise error(f"{path.name} is truncated: its header declares {count} frames but the file holds fewer")
     return rate, channels, width, data
@@ -206,8 +209,8 @@ def convert_singing(engine: SingingConversionEngine, request: ConversionRequest,
     guide = Path(request.guide_vocal)
     if not guide.is_file():
         raise InvalidConversionRequest("guide_vocal does not exist")
-    if not tolerance_seconds >= 0:
-        raise InvalidConversionRequest("tolerance_seconds must be non-negative")
+    if not math.isfinite(tolerance_seconds) or tolerance_seconds < 0:
+        raise InvalidConversionRequest("tolerance_seconds must be finite and non-negative")
     guide_duration, _ = wav_duration_seconds(guide)  # refuses a truncated guide vocal as well
     output = _output_path(request)
     if output.exists():  # never overwrite, and never mistake a leftover file for what the engine just produced
@@ -220,7 +223,8 @@ def convert_singing(engine: SingingConversionEngine, request: ConversionRequest,
     measured, measured_rate = wav_duration_seconds(output, EngineOutputError)  # complete payload, not just a header
     if produced.sample_rate != measured_rate:
         raise EngineOutputError(f"engine reported {produced.sample_rate} Hz but wrote {measured_rate} Hz")
-    if abs(produced.duration_seconds - measured) > 1 / measured_rate:
+    if (not math.isfinite(produced.duration_seconds) or produced.duration_seconds <= 0
+            or abs(produced.duration_seconds - measured) > 1 / measured_rate):
         raise EngineOutputError(f"engine reported {produced.duration_seconds:.3f}s but wrote {measured:.3f}s")
     _mark_synthetic(output)  # provenance mark (preference-gated) before the render is exposed
     drift = measured - guide_duration
