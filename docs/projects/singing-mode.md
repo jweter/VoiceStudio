@@ -282,6 +282,7 @@ project/
 - segment boundaries;
 - resampling;
 - output duration tolerances;
+- reject non-finite or negative timing tolerances, non-positive or non-finite engine duration reports, and zero-frame WAV files before publication;
 - capability routing;
 - metadata/provenance schema.
 
