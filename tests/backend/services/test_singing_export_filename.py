@@ -34,3 +34,8 @@ def test_blank_format_uses_wav(container_format):
 
 def test_never_raises_on_odd_input():
     assert singing_export_filename(123, 456) == "voicestudio-singing-123.456"
+
+
+@pytest.mark.parametrize("fmt", ["../mp3", "a\\b", "wav\r\nX: y", "x.exe", "ｍp3"])
+def test_unsafe_extension_cannot_escape_filename(fmt):
+    assert singing_export_filename("abc", fmt) == "voicestudio-singing-abc.wav"
