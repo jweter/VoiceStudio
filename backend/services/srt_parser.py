@@ -37,7 +37,7 @@ _TS = r"(?:(\d{1,2}):)?([0-5]?\d):([0-5]?\d)[,.](\d{1,3})"
 _H = r"[^\S\n]*"
 # Whole timing line: `00:00:01,000 --> 00:00:04,500` plus optional trailing
 # cue style hints (X1: Y1: ... ) we just throw away.
-_TIMING_RE = re.compile(rf"^{_H}{_TS}{_H}-->{_H}{_TS}.*$", re.MULTILINE)
+_TIMING_RE = re.compile(rf"^{_H}{_TS}{_H}-->{_H}{_TS}(?!\d).*$", re.MULTILINE)
 
 
 def _ts_to_seconds(h: str, m: str, s: str, ms: str) -> float:
