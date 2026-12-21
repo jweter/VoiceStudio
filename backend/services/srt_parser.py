@@ -37,7 +37,7 @@ _TS = r"(?:(\d{1,2}):)?([0-5]?\d):([0-5]?\d)[,.](\d{1,3})"
 _H = r"[^\S\n]*"
 # Whole timing line: `00:00:01,000 --> 00:00:04,500` plus optional trailing
 # cue style hints (X1: Y1: ... ) we just throw away.
-_TIMING_RE = re.compile(rf"^{_H}{_TS}{_H}-->{_H}{_TS}.*$", re.MULTILINE)
+_TIMING_RE = re.compile(rf"^{_H}{_TS}{_H}-->{_H}{_TS}(\d*).*$", re.MULTILINE)
 
 
 def _ts_to_seconds(h: str, m: str, s: str, ms: str) -> float:
@@ -114,6 +114,7 @@ def parse_srt(content: str) -> SrtParseResult:
     first_marker = head.split("\n")[-1].strip() if head else ""
     cue_index = int(first_marker) if _is_index_line(first_marker) and len(first_marker) <= 12 else None
     for i, m in enumerate(matches):
+        # Keep malformed boundaries so rejected dialogue cannot leak backwards.
         body_start = m.end()
         has_next = i + 1 < len(matches)
         body_end = matches[i + 1].start() if has_next else len(text)
@@ -141,6 +142,9 @@ def parse_srt(content: str) -> SrtParseResult:
                 body = "\n".join(marker_lines[:-1])
                 next_index = expected_index
         cue_index = next_index
+        if m.group(9):
+            skipped += 1
+            continue
         try:
             start = _ts_to_seconds(m.group(1), m.group(2), m.group(3), m.group(4))
             end = _ts_to_seconds(m.group(5), m.group(6), m.group(7), m.group(8))
