@@ -399,3 +399,9 @@ def test_empty_webvtt_cue_does_not_capture_following_identifier(gap):
     result = parse_srt(text)
     assert result.skipped_cues == 1
     assert [cue['text'] for cue in result.segments] == ['Spoken text']
+
+
+
+def test_overprecision_end_is_not_silently_truncated():
+    result = parse_srt("00:00:01,000 --> 00:00:02,1234\nBad\n\n00:00:03,000 --> 00:00:04,500 X1:10\nGood")
+    assert [cue["text"] for cue in result.segments] == ["Good"]
