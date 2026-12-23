@@ -415,3 +415,11 @@ def test_overprecision_middle_cue_does_not_leak_into_dialogue():
     )
     assert [cue["text"] for cue in result.segments] == ["First", "Last"]
     assert result.skipped_cues == 1
+
+
+def test_styled_break_preserves_word_boundary_and_export_line():
+    from services.srt_parser import spoken_cue_text, srt_cue_to_webvtt
+
+    cue = 'first<br class="split">second'
+    assert spoken_cue_text(cue) == "first second"
+    assert srt_cue_to_webvtt(cue) == "first\nsecond"
