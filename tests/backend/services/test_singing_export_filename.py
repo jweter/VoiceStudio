@@ -39,3 +39,11 @@ def test_never_raises_on_odd_input():
 @pytest.mark.parametrize("fmt", ["../mp3", "a\\b", "wav\r\nX: y", "x.exe", "ｍp3"])
 def test_unsafe_extension_cannot_escape_filename(fmt):
     assert singing_export_filename("abc", fmt) == "voicestudio-singing-abc.wav"
+
+@pytest.mark.parametrize("extension", ["flac", "x" * 256])
+def test_long_exports_fit_one_component_and_remain_distinct(extension):
+    names = [singing_export_filename("a" * 300 + suffix, extension) for suffix in "12"]
+    assert len(set(names)) == 2
+    for name in names:
+        assert len(name.encode("ascii")) <= 255
+        assert name.endswith(".flac" if extension == "flac" else ".wav")
