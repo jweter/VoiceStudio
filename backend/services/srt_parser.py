@@ -243,7 +243,7 @@ _SRT_MARKUP_RE = re.compile(
 _ASS_OVERRIDE_RE = re.compile(r"\{\\[^{}\n]*\}")
 # `<br>` is a rendered line break in SubRip (and a stray one in WebVTT), so
 # it separates words instead of vanishing.
-_LINE_BREAK_RE = re.compile(r"<br[ \t]*/?>", re.IGNORECASE)
+_LINE_BREAK_RE = re.compile(r"<br(?:[ \t][^<>\r\n]*)?/?>", re.IGNORECASE)
 # An `&` that does not already start a character reference.
 _BARE_AMPERSAND_RE = re.compile(r"&(?!#\d+;|#[xX][0-9a-fA-F]+;|[A-Za-z][A-Za-z0-9]*;)")
 
