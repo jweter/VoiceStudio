@@ -345,6 +345,8 @@ def escape_webvtt_text(text: str, *, preserve_markup: bool = True) -> str:
     Set ``preserve_markup=False`` for known plain text, such as fresh ASR
     output. Literal tags and references then remain visible as spoken text.
     """
+    # Normalize NUL before writing the cue, as WebVTT readers do.
+    text = text.replace("\x00", "\ufffd")
     # Blank lines terminate a WebVTT cue, even inside edited dialogue.
     text = "\n".join(line for line in text.splitlines() if line.strip())
     if not preserve_markup:
