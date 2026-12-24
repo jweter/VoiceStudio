@@ -42,3 +42,11 @@ def test_profile_wav_resolution_rejects_escape_and_symlink(tmp_path, symlinks_su
     if symlinks_supported:  # Windows needs Developer Mode to create symlinks
         (root / "linked.wav").symlink_to(outside)
         assert resolve_regular_file(root, "linked.wav") is None
+
+
+def test_extensible_float_recording_is_playable(tmp_path):
+    import soundfile as sf
+
+    path = tmp_path / "recording.wav"
+    sf.write(str(path), [0.25, -0.25], 48000, format="WAVEX", subtype="FLOAT")
+    assert is_playable_wav(path)
