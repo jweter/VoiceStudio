@@ -74,6 +74,7 @@ def is_playable_wav(path: Optional[Path]) -> bool:
         # files. SoundFile is already a runtime dependency and recognizes those
         # containers; import it only on the uncommon fallback path.
         try:
+            import numpy as np
             import soundfile as sf
 
             with sf.SoundFile(str(path)) as audio:
@@ -95,7 +96,7 @@ def is_playable_wav(path: Optional[Path]) -> bool:
                         min(remaining, chunk_frames), dtype="float32", always_2d=True,
                     )
                     count = len(frames)
-                    if count <= 0:
+                    if count <= 0 or not np.isfinite(frames).all():
                         return False
                     remaining -= count
                 return True

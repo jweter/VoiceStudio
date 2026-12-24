@@ -50,3 +50,12 @@ def test_extensible_float_recording_is_playable(tmp_path):
     path = tmp_path / "recording.wav"
     sf.write(str(path), [0.25, -0.25], 48000, format="WAVEX", subtype="FLOAT")
     assert is_playable_wav(path)
+
+
+def test_nonfinite_float_recording_is_not_playable(tmp_path):
+    import soundfile as sf
+
+    path = tmp_path / "invalid.wav"
+    for sample in (float("nan"), float("inf"), -float("inf")):
+        sf.write(str(path), [0.25, sample], 44100, subtype="FLOAT")
+        assert not is_playable_wav(path)
