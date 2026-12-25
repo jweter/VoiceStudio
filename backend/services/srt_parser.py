@@ -84,6 +84,8 @@ def parse_srt(content: str) -> SrtParseResult:
 
     is_webvtt = bool(re.match(r"WEBVTT(?:[ \t]|\n|$)", text.lstrip()))
     if is_webvtt:
+        # Match WebVTT reader preprocessing before retaining source or speech.
+        text = text.replace("\x00", "\ufffd")
         # Metadata is block-scoped. Filter it BEFORE scanning timings so an
         # example timestamp inside a NOTE/STYLE/REGION cannot become speech.
         blocks = []
