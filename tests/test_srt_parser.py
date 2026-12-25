@@ -450,3 +450,12 @@ def test_paste_endpoint_preserves_dialogue_across_100_hours():
             (359999.5, 360000.0, "Before"),
             (360000.0, 360001.25, "After"),
         ]
+
+
+
+def test_webvtt_null_replaced_before_speech_and_source_retention():
+    result = parse_srt("WEBVTT\n\n00:00.000 --> 00:01.000\nA\x00B\n")
+    assert len(result.segments) == 1
+    segment = result.segments[0]
+    assert segment["text"] == "A\ufffdB"
+    assert all("\x00" not in value for value in segment.values() if isinstance(value, str))
