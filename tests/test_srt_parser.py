@@ -423,3 +423,11 @@ def test_styled_break_preserves_word_boundary_and_export_line():
     cue = 'first<br class="split">second'
     assert spoken_cue_text(cue) == "first second"
     assert srt_cue_to_webvtt(cue) == "first\nsecond"
+
+@pytest.mark.parametrize("header", ["WEBVTT\n\n", ""])
+def test_three_digit_hours_do_not_leak_into_previous_dialogue(header):
+    result = parse_srt(header + "99:59:59.500 --> 100:00:00.000\nBefore\n\n100:00:00.000 --> 100:00:01.250\nAfter")
+    assert [(s["start"], s["end"], s["text"]) for s in result.segments] == [
+        (359999.5, 360000.0, "Before"),
+        (360000.0, 360001.25, "After"),
+    ]
