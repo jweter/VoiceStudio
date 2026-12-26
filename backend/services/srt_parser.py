@@ -84,10 +84,12 @@ def parse_srt(content: str) -> SrtParseResult:
 
     is_webvtt = bool(re.match(r"WEBVTT(?:[ \t]|\n|$)", text.lstrip()))
     if is_webvtt:
+        # Match WebVTT reader preprocessing before retaining source or speech.
+        text = text.replace("\x00", "\ufffd")
         # Metadata is block-scoped. Filter it BEFORE scanning timings so an
         # example timestamp inside a NOTE/STYLE/REGION cannot become speech.
         blocks = []
-        for block in re.split(r"\n[^\S\n]*\n", text):
+        for block in re.split(r"\n[ \t]*\n", text):
             lines = block.strip().split("\n")
             first = lines[0].strip()
             # WebVTT's block parser gives a timing line in position two
@@ -122,7 +124,7 @@ def parse_srt(content: str) -> SrtParseResult:
         if is_webvtt:
             # The blank separator ends WebVTT dialogue; following identifiers,
             # NOTE/STYLE blocks belong outside the cue, even when numeric.
-            body = re.split(r"\n[^\S\n]*\n", body, maxsplit=1)[0]
+            body = re.split(r"\n[ \t]*\n", body, maxsplit=1)[0]
         # An index must directly precede the next timing line. A blank line
         # AFTER a number instead marks that number as preceding dialogue.
         next_index = None
