@@ -459,3 +459,7 @@ def test_webvtt_null_replaced_before_speech_and_source_retention():
     segment = result.segments[0]
     assert segment["text"] == "A\ufffdB"
     assert all("\x00" not in value for value in segment.values() if isinstance(value, str))
+
+def test_webvtt_nonbreaking_space_line_does_not_truncate_dialogue():
+    result = parse_srt("WEBVTT\n\n00:00.000 --> 00:01.000\nFirst\n\u00a0\nLast\n\nDetached\n")
+    assert result.segments[0]["text"] == "First\nLast"
