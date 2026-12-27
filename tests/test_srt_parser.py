@@ -463,3 +463,11 @@ def test_webvtt_null_replaced_before_speech_and_source_retention():
 def test_webvtt_nonbreaking_space_line_does_not_truncate_dialogue():
     result = parse_srt("WEBVTT\n\n00:00.000 --> 00:01.000\nFirst\n\u00a0\nLast\n\nDetached\n")
     assert result.segments[0]["text"] == "First\nLast"
+
+
+@pytest.mark.parametrize("keep_markup", [True, False])
+def test_webvtt_export_preserves_unicode_content_and_normalizes_physical_lines(keep_markup):
+    from services.srt_parser import escape_webvtt_text
+
+    dialogue = "A\u2028B\u2029C\u0085D\r\n \t\rE"
+    assert escape_webvtt_text(dialogue, preserve_markup=keep_markup) == "A\u2028B\u2029C\u0085D\nE"
